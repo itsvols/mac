@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wizard — Cadastro de Plano com Bundle</title>
+<link rel="stylesheet" href="css/tokens/fig-tokens.css">
+<link rel="stylesheet" href="css/tokens/fonts.css">
+<link rel="stylesheet" href="css/tokens/semantic.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div class="wz-pageheader" style="display:flex;align-items:flex-start;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+  <div>
+    <div class="wz-pagetitle">Wizard — Cadastro de Plano com Bundle</div>
+    <div class="wz-pagesub">Reduz o tamanho do fluxo, o erro humano e elimina a redigitação de nomes de produto/grupo entre telas — a barra lateral "Resumo do plano" carrega esses dados automaticamente em todas as etapas.</div>
+  </div>
+  <button type="button" class="wz-btn wz-btn-outline wz-btn-sm" id="wz-btn-reset" title="Limpa o progresso salvo e recomeça o wizard">Reiniciar wizard</button>
+</div>
+
+<div class="wz-shell">
+  <div class="wz-screen">
+
+    <div class="wz-topbar">
+      <div>
+        <div class="wz-eyebrow">Cadastro de plano com bundle</div>
+        <div class="wz-title" id="wz-step-title">Criar produto</div>
+      </div>
+      <span class="wz-badge wz-badge-secondary" id="wz-status-badge">Rascunho</span>
+    </div>
+
+    <div class="wz-stepper" id="wz-stepper">
+      <button type="button" class="wz-step" data-step="1"><div class="wz-dot">1</div><div class="wz-steplabel">Criar produto</div></button>
+      <div class="wz-connector"></div>
+      <button type="button" class="wz-step" data-step="2"><div class="wz-dot">2</div><div class="wz-steplabel">Bundle &amp; campanha</div></button>
+      <div class="wz-connector"></div>
+      <button type="button" class="wz-step" data-step="3"><div class="wz-dot">3</div><div class="wz-steplabel">Pricing</div></button>
+      <div class="wz-connector"></div>
+      <button type="button" class="wz-step" data-step="4"><div class="wz-dot">4</div><div class="wz-steplabel">Conteúdo</div></button>
+      <div class="wz-connector"></div>
+      <button type="button" class="wz-step" data-step="5"><div class="wz-dot">5</div><div class="wz-steplabel">Validação</div></button>
+      <div class="wz-connector"></div>
+      <button type="button" class="wz-step" data-step="6"><div class="wz-dot">6</div><div class="wz-steplabel">Preview &amp; publicar</div></button>
+    </div>
+
+    <div class="wz-body">
+      <div class="wz-main">
+
+        <!-- STEP 1 -->
+        <section class="wz-step-panel" data-step-panel="1">
+          <div class="wz-card">
+            <div class="wz-cardtitle">Origem do produto</div>
+            <div class="wz-row2">
+              <div class="wz-field">
+                <span class="wz-label">Duplicar produto existente</span>
+                <select class="wz-select" id="dupSelect"></select>
+                <span class="wz-help">Traz preços, upgrades e cards já configurados para editar — evita começar do zero.</span>
+              </div>
+              <div class="wz-field">
+                <span class="wz-label">Tier do novo contrato</span>
+                <div class="wz-chiprow" id="tierChips"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wz-card">
+            <div class="wz-cardtitle">Identificação</div>
+            <div class="wz-row2">
+              <div class="wz-field">
+                <span class="wz-label">Nome do novo produto</span>
+                <input class="wz-input" id="productName" type="text">
+              </div>
+              <div class="wz-field">
+                <span class="wz-label">Grupo de produtos</span>
+                <select class="wz-select" id="productGroup"></select>
+                <span class="wz-help">Este nome será usado automaticamente nas etapas 2 e 3 — não será necessário redigitar.</span>
+              </div>
+            </div>
+            <div class="wz-field">
+              <span class="wz-label">URL do produto (interna / WHMCS)</span>
+              <div class="wz-input wz-muted" style="display:flex;align-items:center;" id="productUrl"></div>
+              <span class="wz-help">Apenas a URL padrão do carrinho — não é a URL de pricing dedicada (isso é configurado na Etapa 3).</span>
+            </div>
+          </div>
+
+          <div class="wz-card">
+            <div class="wz-cardtitle">Preços por moeda</div>
+            <div class="wz-cardsub">Marcados automaticamente a partir do produto duplicado. Desmarque só as moedas que não se aplicam a este contrato.</div>
+            <label class="wz-checklabel" id="curSelectAllLabel">
+              <div class="wz-check" id="curSelectAllCheck"></div>
+              <span>Selecionar / desmarcar todas</span>
+            </label>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="wz-currency-row" id="cur-row-BRL">
+                <button type="button" class="wz-check" id="cur-BRL-check" data-currency="BRL"></button>
+                <span class="wz-currency-code">BRL</span>
+                <input class="wz-input wz-currency-price" id="cur-BRL-price" data-currency="BRL" type="text" placeholder="R$ 0,00">
+              </div>
+              <div class="wz-currency-row wz-flag" id="cur-row-USD">
+                <button type="button" class="wz-check" id="cur-USD-check" data-currency="USD"></button>
+                <span class="wz-currency-code">USD</span>
+                <input class="wz-input wz-currency-price" id="cur-USD-price" data-currency="USD" type="text" placeholder="$ 0,00">
+                <div class="wz-errline" style="margin:0;width:100%;">obrigatório mesmo sem venda nesta moeda — usado para o Bundle localizar o Tier</div>
+              </div>
+              <div class="wz-currency-row" id="cur-row-EUR">
+                <button type="button" class="wz-check" id="cur-EUR-check" data-currency="EUR"></button>
+                <span class="wz-currency-code wz-muted-text" id="cur-EUR-label">EUR</span>
+                <input class="wz-input wz-currency-price wz-muted" id="cur-EUR-price" data-currency="EUR" type="text" placeholder="—">
+              </div>
+              <div class="wz-currency-row" id="cur-row-GBP">
+                <button type="button" class="wz-check" id="cur-GBP-check" data-currency="GBP"></button>
+                <span class="wz-currency-code wz-muted-text" id="cur-GBP-label">GBP</span>
+                <input class="wz-input wz-currency-price wz-muted" id="cur-GBP-price" data-currency="GBP" type="text" placeholder="—">
+              </div>
+            </div>
+          </div>
+
+          <div class="wz-card">
+            <div class="wz-cardtitle">Opções de upgrade</div>
+            <div class="wz-cardsub" id="upgradeCount">0 de 8 selecionadas — mantidas do produto duplicado.</div>
+            <div class="wz-chiprow" id="upgradeChips"></div>
+          </div>
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="wz-step-panel" data-step-panel="2">
+          <div class="wz-alert">
+            <span class="wz-alert-icon">✓</span>
+            <div>
+              <div class="wz-alert-title">Grupo e produto vinculados automaticamente</div>
+              <div class="wz-alert-desc">Os nomes abaixo vieram direto da Etapa 1 — nenhuma digitação manual é necessária para configurar Bundle e Campanha.</div>
+            </div>
+          </div>
+
+          <div class="wz-card">
+            <div class="wz-cardtitle">Referência (somente leitura)</div>
+            <div class="wz-row2">
+              <div class="wz-field">
+                <span class="wz-label">Grupo de produtos <span class="wz-auto">auto</span></span>
+                <div class="wz-input wz-muted" style="display:flex;align-items:center;" id="ref-group"></div>
+              </div>
+              <div class="wz-field">
+                <span class="wz-label">Produto <span class="wz-auto">auto</span></span>
+                <div class="wz-input wz-muted" style="display:flex;align-items:center;" id="ref-product"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="wz-card">
+            <div class="wz-cardtitle">Bundle Module</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="wz-field" style="gap:2px;">
+                <span class="wz-label">Habilitar este produto como Bundle</span>
+                <span class="wz-help">Usa o grupo acima automaticamente — sem campo de texto livre para preencher.</span>
+              </div>
+              <button type="button" class="wz-switch" id="bundleSwitch" role="switch" aria-checked="true"></button>
+            </div>
+          </div>
+
+          <div class="wz-card">
+            <div class="wz-cardtitle">Campaign Module</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="wz-field" style="gap:2px;">
+                <span class="wz-label">Habilitar este produto para Campanhas</span>
+                <span class="wz-help">Mesmo grupo acima, reaproveitado — a Etapa 3 já abre com este produto pré-selecionado.</span>
+              </div>
+              <button type="button" class="wz-switch" id="campaignSwitch" role="switch" aria-checked="true"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 3 -->
+        <section class="wz-step-panel" data-step-panel="3">
+          <div class="wz-card">
+            <div class="wz-cardtitle">Campanha</div>
+            <div class="wz-row3">
+              <div class="wz-field"><span class="wz-label">Nome da campanha</span><input class="wz-input" id="campaignName" type="text"></div>
+              <div class="wz-field"><span class="wz-label">País</span>
+                <select class="wz-select" id="campaignCountry">
+                  <option>Brasil</option>
+                  <option>México</option>
+                  <option>Argentina</option>
+                  <option>Estados Unidos</option>
+                  <option>Portugal</option>
+                </select>
+              </div>
+              <div class="wz-field"><span class="wz-label">Data de lançamento</span><input class="wz-input" id="campaignDate" type="date"></div>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="wz-field" style="gap:2px;">
+                <span class="wz-label">Campanha avançada</span>
+                <span class="wz-help">Gera o link da Pricing Dedicada usado nas divulgações.</span>
+              </div>
+              <button type="button" class="wz-switch" id="campaignAdvancedSwitch" role="switch" aria-checked="true"></button>
+            </div>
+            <div class="wz-field" id="campaignLinkField">
+              <span class="wz-label">Link da pricing dedicada <span class="wz-auto">gerado</span></span>
+              <div class="wz-input wz-muted" style="display:flex;align-items:center;" id="campaignLink"></div>
+            </div>
+          </div>
+
+          <div class="wz-card">
+            <div class="wz-cardtitle">Selecionar planos manualmente</div>
+            <div class="wz-cardsub">Evita puxar os planos padrão da ExitLag — apenas os planos escolhidos aqui aparecem na pricing.</div>
+            <div class="wz-row2">
+              <div class="wz-field">
+                <span class="wz-label">Card de tier</span>
+                <div class="wz-chiprow" id="planTierChips"></div>
+              </div>
+              <div class="wz-field">
+                <span class="wz-label">Buscar grupo / plano</span>
+                <div class="wz-input-with-icon">
+                  <span class="wz-input-icon">🔍</span>
+                  <input class="wz-input" id="planSearch" type="text" placeholder="ex: br-adps-3m-t3">
+                </div>
+                <span class="wz-help">Busca por texto — antes era só uma lista longa sem filtro.</span>
+              </div>
+            </div>
+            <div id="planResults" style="display:flex;flex-direction:column;gap:8px;"></div>
+            <div>
+              <span class="wz-label" style="display:block;margin-bottom:8px;" id="addedPlansLabel">Planos adicionados (0)</span>
+              <div class="wz-chiprow" id="addedPlans"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4 -->
+        <section class="wz-step-panel" data-step-panel="4">
+          <div class="wz-card">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div class="wz-tabs" id="langTabs">
+                <button type="button" class="wz-tab" data-lang="pt-BR">Português (BR)</button>
+                <button type="button" class="wz-tab" data-lang="es">Español</button>
+                <button type="button" class="wz-tab" data-lang="en">English</button>
+              </div>
+              <label class="wz-checklabel" id="applyAllLabel">
+                <div class="wz-check" id="applyAllCheck"></div>
+                <span>Aplicar a todos os idiomas</span>
+              </label>
+            </div>
+            <span class="wz-help">Preenchendo em Português, o mesmo conteúdo é copiado para Español e English — edite manualmente só onde precisar diferenciar.</span>
+
+            <div class="wz-row2">
+              <div class="wz-field"><span class="wz-label">Título da pricing</span><input class="wz-input" id="contentTitle" type="text"></div>
+              <div class="wz-field"><span class="wz-label">Slug</span><input class="wz-input" id="contentSlug" type="text"></div>
+            </div>
+
+            <div class="wz-field">
+              <span class="wz-label">Banner</span>
+              <div class="wz-editor">
+                <div class="wz-editor-toolbar">
+                  <button type="button" class="wz-etool" data-cmd="bold"><b>B</b></button>
+                  <button type="button" class="wz-etool" data-cmd="italic"><i>I</i></button>
+                  <button type="button" class="wz-etool" data-cmd="createLink">🔗</button>
+                  <button type="button" class="wz-etool" data-cmd="insertImage">🖼️</button>
+                  <button type="button" class="wz-etool" data-cmd="rect">▭</button>
+                </div>
+                <div class="wz-editor-area" id="bannerEditor" contenteditable="true" data-placeholder="Escreva o texto do banner…"></div>
+              </div>
+            </div>
+
+            <div class="wz-field">
+              <span class="wz-label">Termos da campanha</span>
+              <div class="wz-editor">
+                <div class="wz-editor-toolbar">
+                  <button type="button" class="wz-etool" data-cmd="bold" data-target="terms"><b>B</b></button>
+                  <button type="button" class="wz-etool" data-cmd="italic" data-target="terms"><i>I</i></button>
+                  <button type="button" class="wz-etool" data-cmd="createLink" data-target="terms">🔗</button>
+                </div>
+                <div class="wz-editor-area" id="termsEditor" contenteditable="true" data-placeholder="Termos e condições da campanha…" style="min-height:80px;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 5 -->
+        <section class="wz-step-panel" data-step-panel="5">
+          <div class="wz-alert" id="validationAlert">
+            <span class="wz-alert-icon" id="validationAlertIcon">✓</span>
+            <div>
+              <div class="wz-alert-title" id="validationAlertTitle">Sem pendências</div>
+              <div class="wz-alert-desc" id="validationAlertDesc">Tudo certo — os erros, quando existem, aparecem direto no campo, com a causa explicada.</div>
+            </div>
+          </div>
+
+          <div class="wz-card">
+            <div class="wz-cardtitle">Configuração do bundle</div>
+            <div class="wz-row2">
+              <div class="wz-field"><span class="wz-label">Product Group</span><div class="wz-input wz-muted" style="display:flex;align-items:center;" id="val-group"></div></div>
+              <div class="wz-field">
+                <span class="wz-label">Tier</span>
+                <div class="wz-input wz-muted" style="display:flex;align-items:center;" id="val-tier"></div>
+                <div class="wz-errline" id="val-tier-err" style="display:none;">⚠ Tier não encontrado — falta o preço em USD do produto (Etapa 1)</div>
+              </div>
+            </div>
+            <div class="wz-row2">
+              <div class="wz-field"><span class="wz-label">Region</span><div class="wz-input wz-muted" style="display:flex;align-items:center;" id="val-region"></div></div>
+              <div class="wz-field"><span class="wz-label">Plan Group</span><div class="wz-input wz-muted" style="display:flex;align-items:center;" id="val-plangroup"></div></div>
+            </div>
+            <div class="wz-field">
+              <span class="wz-label">Nome do bundle (todos os idiomas)</span>
+              <div class="wz-input wz-muted" style="display:flex;align-items:center;" id="val-langs"></div>
+              <div class="wz-errline" id="val-langs-err" style="display:none;">⚠ Tradução pendente — obrigatória para salvar, mesmo como rascunho</div>
+            </div>
+          </div>
+
+          <div class="wz-card" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div class="wz-field" style="gap:2px;">
+              <span class="wz-label">Salvar sem publicar</span>
+              <span class="wz-help">Mantém o progresso mesmo com pendências — corrija e volte depois.</span>
+            </div>
+            <button type="button" class="wz-btn wz-btn-secondary" id="btnSaveDraftInline">Salvar como rascunho</button>
+          </div>
+        </section>
+
+        <!-- STEP 6 -->
+        <section class="wz-step-panel" data-step-panel="6">
+          <div class="wz-card" id="publishCard">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div class="wz-field" style="gap:2px;">
+                <span class="wz-label">Visualizar como cliente de</span>
+                <span class="wz-help">Ambiente de teste dedicado — sem precisar de VPN nem simular localização.</span>
+              </div>
+              <select class="wz-select" id="previewCountry" style="width:200px;">
+                <option value="Brasil">🇧🇷 Brasil</option>
+                <option value="México">🇲🇽 México</option>
+                <option value="Argentina">🇦🇷 Argentina</option>
+                <option value="Estados Unidos">🇺🇸 Estados Unidos</option>
+                <option value="Portugal">🇵🇹 Portugal</option>
+              </select>
+            </div>
+            <div class="wz-devicebar">
+              <button type="button" class="wz-devbtn" id="devDesktop" title="Desktop">💻</button>
+              <button type="button" class="wz-devbtn" id="devMobile" title="Mobile">📱</button>
+              <span class="wz-help" style="margin-left:8px;" id="previewUrlLabel"></span>
+            </div>
+            <div class="wz-previewframe" id="previewFrame"></div>
+          </div>
+
+          <div class="wz-publish-success" id="publishSuccess" style="display:none;">
+            <div class="wz-publish-icon">✓</div>
+            <div class="wz-alert-title" style="font-size:16px;">Plano publicado com sucesso</div>
+            <div class="wz-alert-desc">A pricing já está disponível em <span id="publishedUrl"></span></div>
+          </div>
+        </section>
+
+      </div>
+
+      <aside class="wz-sidebar">
+        <div class="wz-sidebar-title">Resumo do plano</div>
+        <div id="sidebarRows"></div>
+      </aside>
+    </div>
+
+    <div class="wz-footer">
+      <button type="button" class="wz-btn wz-btn-outline" id="wz-btn-back">← Voltar</button>
+      <div class="wz-footer-right">
+        <button type="button" class="wz-btn wz-btn-primary" id="wz-btn-next">Continuar → Bundle e campanha</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="wz-toast" id="wz-toast"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
